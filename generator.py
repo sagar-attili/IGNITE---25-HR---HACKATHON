@@ -1,3 +1,8 @@
+from reportlab.lib.pagesizes import A4
+from reportlab.pdfgen import canvas
+from reportlab.lib.utils import simpleSplit
+
+print("PDF Generator Ready!")
 import sqlite3
 
 connection = sqlite3.connect("questions.db")
@@ -39,6 +44,7 @@ if total_marks in dp:
         print("Difficulty:", q[3])
 
     print("\nTotal Marks:", total_marks)
+    
 
 else:
     print("\nExact marks combination not possible.")
