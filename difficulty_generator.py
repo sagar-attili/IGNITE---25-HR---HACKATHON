@@ -28,7 +28,7 @@ success = True
 for difficulty, target in distribution.items():
 
     cursor.execute("""
-        SELECT id, question, marks, difficulty
+        SELECT id, question, marks, difficulty,answer
         FROM questions
         WHERE subject = ? AND unit = ? AND difficulty = ?
         """, (subject, unit, difficulty))
@@ -64,5 +64,11 @@ if success:
 
     print("\nTotal Marks:", sum(q[2] for q in selected_questions))
     print("\nDifficulty distribution:", distribution)
+    print("\n========== ANSWER KEY ==========")
+
+    for i, q in enumerate(selected_questions, 1):
+        print(f"\nQ{i}. {q[1]}")
+        print("Answer:", q[4])
+        print("--------------------------------")
 
 connection.close()
