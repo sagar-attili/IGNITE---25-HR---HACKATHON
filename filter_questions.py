@@ -1,46 +1,47 @@
 import sqlite3
 
-# Connect to database
 connection = sqlite3.connect("questions.db")
 cursor = connection.cursor()
 
-print("===== QUESTION FILTER SYSTEM =====")
-
-# Get filtering details
 subject = input("Enter subject: ")
 unit = input("Enter unit: ")
-difficulty = input("Enter difficulty (Easy/Medium/Hard): ")
+total_marks = int(input("Enter total marks: "))
 
-min_marks = int(input("Minimum marks: "))
-max_marks = int(input("Maximum marks: "))
-
-# Filter questions
 cursor.execute("""
 SELECT id, question, marks, difficulty, answer
 FROM questions
-WHERE subject = ?
-AND unit = ?
-AND difficulty = ?
-AND marks BETWEEN ? AND ?
-""", (subject, unit, difficulty, min_marks, max_marks))
+WHERE subject = ? AND unit = ?
+ORDER BY id
+""", (subject, unit))
 
-results = cursor.fetchall()
+questions = cursor.fetchall()
 
-# Display results
-if results:
-    print("\n===== FILTERED QUESTIONS =====")
+# Find an exact combination of questions
+dp = {0: []}
 
-    for q in results:
-        print("\nQuestion ID:", q[0])
-        print("Question:", q[1])
+for q in questions:
+    question_id, question, marks, difficulty, answer = q
+
+    for current_marks in list(dp.keys()):
+        new_marks = current_marks + marks
+
+        if new_marks <= total_marks and new_marks not in dp:
+            dp[new_marks] = dp[current_marks] + [q]
+
+if total_marks in dp:
+    selected_questions = dp[total_marks]
+
+    print("\n===== GENERATED QUESTION PAPER =====")
+
+    for i, q in enumerate(selected_questions, 1):
+        print(f"\nQ{i}. {q[1]}")
         print("Marks:", q[2])
         print("Difficulty:", q[3])
-        print("Answer:", q[4])
-        print("-----------------------------")
 
-    print("\nTotal questions found:", len(results))
+    print("\nTotal Marks:", total_marks)
 
 else:
-    print("\nNo matching questions found.")
+    print("\nExact marks combination not possible.")
+    print("Please add more questions to the question bank.")
 
 connection.close()

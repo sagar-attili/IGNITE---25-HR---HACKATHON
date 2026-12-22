@@ -1,5 +1,4 @@
 import sqlite3
-import random
 
 connection = sqlite3.connect("questions.db")
 cursor = connection.cursor()
@@ -12,34 +11,37 @@ cursor.execute("""
 SELECT id, question, marks, difficulty, answer
 FROM questions
 WHERE subject = ? AND unit = ?
+ORDER BY id
 """, (subject, unit))
 
 questions = cursor.fetchall()
 
-random.shuffle(questions)
-
-selected_questions = []
-current_marks = 0
+# Find an exact combination of questions
+dp = {0: []}
 
 for q in questions:
     question_id, question, marks, difficulty, answer = q
 
-    if current_marks + marks <= total_marks:
-        selected_questions.append(q)
-        current_marks += marks
+    for current_marks in list(dp.keys()):
+        new_marks = current_marks + marks
 
-    if current_marks == total_marks:
-        break
+        if new_marks <= total_marks and new_marks not in dp:
+            dp[new_marks] = dp[current_marks] + [q]
 
-print("\n========== QUESTION PAPER ==========")
+if total_marks in dp:
+    selected_questions = dp[total_marks]
 
-for i, q in enumerate(selected_questions, 1):
-    print(f"\nQ{i}. {q[1]}")
-    print(f"Marks: {q[2]}")
+    print("\n===== GENERATED QUESTION PAPER =====")
 
-print("\nTotal Marks:", current_marks)
+    for i, q in enumerate(selected_questions, 1):
+        print(f"\nQ{i}. {q[1]}")
+        print("Marks:", q[2])
+        print("Difficulty:", q[3])
 
-if current_marks != total_marks:
-    print("Warning: Required marks could not be reached.")
+    print("\nTotal Marks:", total_marks)
+
+else:
+    print("\nExact marks combination not possible.")
+    print("Please add more questions to the question bank.")
 
 connection.close()
